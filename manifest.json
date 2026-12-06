@@ -1,0 +1,10 @@
+{
+	"id": "tidylinks",
+	"name": "TidyLinks",
+	"version": "0.1.0",
+	"minAppVersion": "1.5.0",
+	"description": "Turn any note into a clean, visual bookmark manager with automatic previews, groups, and drag-and-drop.",
+	"author": "finnxwz",
+	"authorUrl": "https://github.com/finnxwz",
+	"isDesktopOnly": false
+}
