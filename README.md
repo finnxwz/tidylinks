@@ -4,7 +4,7 @@
 
 TidyLinks gives you a calm, visual bookmark board inside your Obsidian vault — one note per board, no folder full of individual link files, and still readable as plain Markdown.
 
-<!-- ![TidyLinks Demo](https://raw.githubusercontent.com/finnxwz/tidylinks/main/tidylinks-demo.gif) -->
+![TidyLinks Demo](https://raw.githubusercontent.com/finnxwz/tidylinks/main/tidylinks-demo.gif)
 
 ## 🖱️ How to use
 
