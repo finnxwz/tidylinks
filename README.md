@@ -1,4 +1,4 @@
-<!-- ![TidyLinks Banner](https://raw.githubusercontent.com/finnxwz/tidylinks/main/tidylinks-banner.png) -->
+![TidyLinks Banner](https://raw.githubusercontent.com/finnxwz/tidylinks/main/tidylinks-banner.png)
 
 **Turn any note into a clean, visual bookmark manager with automatic previews, groups, and drag-and-drop.**
 
