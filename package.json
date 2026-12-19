@@ -1,7 +1,7 @@
 {
   "name": "tidylinks",
   "version": "1.0.0",
-  "description": "Turn any note into a clean, visual bookmark manager with automatic previews, groups, and drag-and-drop.",
+  "description": "TidyLinks gives you a calm, visual board to organize and manage your bookmarks inside Obsidian.",
   "main": "main.js",
   "repository": {
     "type": "git",
