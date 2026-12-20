@@ -1,40 +1,46 @@
-# TidyLinks
+<!-- ![TidyLinks Banner](https://raw.githubusercontent.com/finnxwz/tidylinks/main/tidylinks-banner.png) -->
 
-Turn any Obsidian note into a clean, visual bookmark board — one file, no folder full of individual link notes, and still readable as plain Markdown.
+**Turn any note into a clean, visual bookmark manager with automatic previews, groups, and drag-and-drop.**
 
-Works on **desktop and mobile**.
+TidyLinks gives you a calm, visual bookmark board inside your Obsidian vault — one note per board, no folder full of individual link files, and still readable as plain Markdown.
 
-## Features
+<!-- ![TidyLinks Demo](https://raw.githubusercontent.com/finnxwz/tidylinks/main/tidylinks-demo.gif) -->
 
-- **One note = one board:** Right-click any Markdown note and choose **Convert into a TidyLinks board** (existing `##` headings and links are imported automatically), or create a new board directly from the command palette or folder menu.
-- **Plain Markdown storage:** Boards stay normal `.md` files with `tidylinks: true` in frontmatter, `##` group headings, and standard `- [Title](url)` links. If you ever disable the plugin, your links remain intact and searchable.
-- **Quick adding:** Paste one or multiple URLs (`Ctrl/Cmd+V`), drag a link from your browser onto the board, or click **+ Link**. Cards appear right away with a loading skeleton while metadata loads.
-- **Automatic previews with smart fallbacks:** Fetches page title, preview image (`og:image`, `twitter:image`, JSON-LD, or main content image), favicon, and brand `theme-color` directly from the added URL. If a site blocks previews or has no image, TidyLinks displays a calm tinted domain card instead of a broken image.
-- **Custom preview images:** Choose a local image file, paste an image from your clipboard, or apply a direct image URL for any link card.
-- **Bulk load missing previews:** Load missing covers and favicons for all links on a board from the board menu or command palette (throttled to 3 concurrent requests).
-- **Local image caching & cleanup:** Optionally saves downloaded covers and favicons into a dedicated folder (hidden from the file explorer by default, still synced across devices) and includes a **Clean up unused images** button in settings that safely moves unreferenced assets to the system trash.
-- **Cards and compact list views:** Switch between a responsive 1–3 column card grid and a compact Apple Notes–style list view.
-- **Stay organized on desktop & mobile:** Collapsible groups, filter pills, instant search (title, URL, note), pinned links at the top, drag-and-drop sorting on both desktop and mobile (long-press and drag), context-menu move controls, inline note renaming, and optional undo right after deleting a link.
-- **Tracking parameter cleanup & duplicate check:** Optionally strips `utm_*`, `fbclid`, `gclid`, `si`, `igshid`, and similar parameters on paste, and warns when a URL is already on the board.
-- **4 languages:** Choose between English (default), German, Spanish, and French in settings.
+## 🖱️ How to use
 
-## Network & privacy
+- After installing and activating TidyLinks, right-click any Markdown note and select **“Convert into a TidyLinks board”** (existing `##` headings and links are imported automatically, and any extra text is kept safely at the bottom of the file). You can also create a new board from a folder’s right-click menu or the command palette.
+- Add links by clicking **+ Link**, pasting one or multiple URLs anywhere on the board (`Ctrl/Cmd+V`), or dragging links directly from your browser. Titles, preview images, and favicons load automatically.
+- Switch between **Cards** and **List** views, filter by group or pinned links, collapse groups, and search instantly by title, site, or note.
+- Reorder links or move them between groups by dragging them. On touch devices, press and hold before dragging; you can also move links anytime from the card menu.
+- Set a custom preview image for any link (from your device, clipboard, or a direct image URL), load missing previews for an entire board via the `⋯` menu, or switch to plain Markdown anytime using the header icon.
 
-- When **Fetch link previews automatically** is enabled, TidyLinks requests **only** the webpage you add (and its referenced preview image / favicon) using Obsidian's built-in `requestUrl`.
-- No third-party preview or favicon services, no telemetry, no analytics, and no AI calls are used.
-- Turn off **Fetch link previews automatically** in settings to run 100% offline.
+## 💡 Additional info
 
-## Installation (manual / development)
+I’ve added some settings to the plugin menu that let you personalize your TidyLinks experience:
+- **Language:** choose between English, German, Spanish and French. Your own notes, group names and link titles are not translated.
+- **Default view:** choose whether newly created boards open in **Cards** or **List** view.
+- **Fetch link previews automatically:** requests only the webpage you add directly (plus its preview image and favicon) with no third-party services or tracking. Turn it off anytime to stay completely offline.
+- **Save preview images locally & Asset folder:** stores downloaded and custom preview images inside your vault so they work offline and do not break when websites change image URLs. TidyLinks hides the asset folder in the file explorer by default while keeping its contents safely stored and synchronized across devices.
+- **Clean up unused images:** scans all TidyLinks boards in your vault and moves unreferenced images from the asset folder to Obsidian’s configured trash.
+- **Preview timeout & Strip tracking parameters:** adjust how long TidyLinks waits before falling back to a calm domain card, and automatically remove tracking parameters like `utm_*`, `fbclid`, `gclid` and `si` when adding URLs.
+- Boards stay regular `.md` files with standard Markdown links — if you ever disable TidyLinks, your links remain intact and searchable.
 
-```bash
-npm install
-npm run build
-```
+## 💻 You might also like some other plugins I've made:
 
-Copy `main.js`, `manifest.json`, and `styles.css` into `<your-vault>/.obsidian/plugins/tidylinks/`, then reload plugins and enable **TidyLinks** in Obsidian settings.
+- **[Notemoji](obsidian://show-plugin?id=notemoji)** - Assign emoji icons to notes and folders in the file explorer to make your vault feel a little cozier.
+- **[TidyTasks](obsidian://show-plugin?id=tidytasks)** - Automatically move completed tasks to the bottom of each Markdown task list, keeping subtasks attached and surrounding text in place.
+- **[Cloudboard](obsidian://show-plugin?id=cloudboard)** - Create Pinterest-style image boards with both local and online images, without requiring the use of Obsidian Canvas.
+- **[Mediahide](obsidian://show-plugin?id=mediahide)** - Automatically hide photos and other media in the file explorer, toggleable anytime.
 
-## Scripts
+Thank you for using my plugins and supporting my work! My plugins are designed to work across Windows, macOS, Android, and iOS.
 
-- `npm run dev` — watch and rebuild `main.js` during development
-- `npm run build` — type-check with TypeScript and build minified production `main.js`
-- `npm test` — run parser, URL, and i18n unit tests
+
+## ⚠️ Feedback and support
+
+Want to report a bug, suggest a new feature, or share any feedback? You can use either:
+- This repository's **[GitHub Issues](https://github.com/finnxwz/tidylinks/issues)** tab
+- The **[Support & Feedback Form](https://docs.google.com/forms/d/e/1FAIpQLSemDE-xt2X0N9riv2crN1FZNBXYUUaJsSk5GsM4JEE-D1PcfA/viewform)** *(no GitHub account needed)*
+
+For bug reports, please include your Obsidian version, device/platform and a small example of what you expected to happen. Please remove any private note content before sharing examples.
+
+Thanks for using my plugins and supporting my work! - Finn
