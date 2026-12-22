@@ -3,7 +3,7 @@
 	"name": "TidyLinks",
 	"version": "1.0.0",
 	"minAppVersion": "1.5.0",
-	"description": "TidyLinks gives you a calm, visual board to organize and manage your bookmarks inside Obsidian.",
+	"description": "TidyLinks gives you a calm, visual board to organize and manage your bookmarks directly in your vault.",
 	"author": "Finn-Christopher Krause",
 	"authorUrl": "https://github.com/finnxwz",
 	"isDesktopOnly": false

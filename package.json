@@ -1,7 +1,7 @@
 {
   "name": "tidylinks",
   "version": "1.0.0",
-  "description": "TidyLinks gives you a calm, visual board to organize and manage your bookmarks inside Obsidian.",
+  "description": "TidyLinks gives you a calm, visual board to organize and manage your bookmarks directly in your vault.",
   "main": "main.js",
   "repository": {
     "type": "git",
