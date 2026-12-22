@@ -438,9 +438,9 @@ export class TidyLinksView extends TextFileView {
 			item
 				.setTitle(`${strings.stripTracking}: ${this.plugin.settings.stripTracking ? strings.on : strings.off}`)
 				.setIcon("sparkles")
-				.onClick(async () => {
+				.onClick(() => {
 					this.plugin.settings.stripTracking = !this.plugin.settings.stripTracking;
-					await this.plugin.saveSettings();
+					void this.plugin.saveSettings();
 					new Notice(this.plugin.settings.stripTracking ? strings.noticeTrackingOn : strings.noticeTrackingOff);
 				})
 		);
@@ -564,13 +564,15 @@ export class TidyLinksView extends TextFileView {
 			item
 				.setTitle(strings.copyUrl)
 				.setIcon("copy")
-				.onClick(async () => {
-					try {
-						await navigator.clipboard.writeText(link.url);
-						new Notice(strings.noticeCopiedUrl);
-					} catch {
-						// Clipboard denied
-					}
+				.onClick(() => {
+					void navigator.clipboard
+						.writeText(link.url)
+						.then(() => {
+							new Notice(strings.noticeCopiedUrl);
+						})
+						.catch(() => {
+							// Clipboard denied
+						});
 				})
 		);
 
@@ -985,29 +987,29 @@ export class TidyLinksView extends TextFileView {
 
 		// Offer quick undo right inside the notice
 		const strings = t();
-		const frag = document.createDocumentFragment();
-		const wrap = document.createElement("span");
-		wrap.className = "tidylinks-notice-row";
-		wrap.appendText(`${strings.noticeRemoved} `);
-		const undoBtn = document.createElement("button");
-		undoBtn.type = "button";
-		undoBtn.className = "tidylinks-notice-undo";
-		undoBtn.textContent = strings.btnUndo;
-		wrap.appendChild(undoBtn);
-		frag.appendChild(wrap);
-
-		const notice = new Notice(frag, 5000);
-		undoBtn.addEventListener("click", () => {
-			notice.hide();
-			if (!this.board.groups.some((g) => g.id === removed.groupId)) {
-				removed.groupId = this.getActiveDefaultGroupId();
-			}
-			const insertAt = Math.min(index, this.board.links.length);
-			this.board.links.splice(insertAt, 0, { ...removed, loading: false });
-			this.persist();
-			this.render();
-			new Notice(strings.noticeRestored);
+		let notice: Notice | null = null;
+		const frag = createFragment((f) => {
+			const wrap = f.createSpan({ cls: "tidylinks-notice-row" });
+			wrap.appendText(`${strings.noticeRemoved} `);
+			const undoBtn = wrap.createEl("button", {
+				type: "button",
+				cls: "tidylinks-notice-undo",
+				text: strings.btnUndo,
+			});
+			undoBtn.addEventListener("click", () => {
+				notice?.hide();
+				if (!this.board.groups.some((g) => g.id === removed.groupId)) {
+					removed.groupId = this.getActiveDefaultGroupId();
+				}
+				const insertAt = Math.min(index, this.board.links.length);
+				this.board.links.splice(insertAt, 0, { ...removed, loading: false });
+				this.persist();
+				this.render();
+				new Notice(strings.noticeRestored);
+			});
 		});
+
+		notice = new Notice(frag, 5000);
 	}
 
 	private openExternal(url: string): void {

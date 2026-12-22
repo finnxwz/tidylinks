@@ -119,7 +119,7 @@ export class LinkModal extends Modal {
 		let coverBusy = false;
 
 		const coverField = form.createDiv({ cls: "tidylinks-field tidylinks-cover-field" });
-		coverField.createEl("span", { cls: "tidylinks-label", text: strings.labelCoverImage });
+		coverField.createSpan({ cls: "tidylinks-label", text: strings.labelCoverImage });
 
 		const coverPicker = coverField.createDiv({ cls: "tidylinks-cover-picker" });
 		const coverThumb = coverPicker.createDiv({ cls: "tidylinks-cover-thumb" });
@@ -310,7 +310,7 @@ export class LinkModal extends Modal {
 			void applyImageBlob(file, file.name);
 		});
 
-		pasteImgBtn.addEventListener("click", async () => {
+		const handlePasteImageClick = async (): Promise<void> => {
 			try {
 				if (typeof navigator === "undefined" || !navigator.clipboard || typeof navigator.clipboard.read !== "function") {
 					new Notice(strings.coverClipboardUnsupported);
@@ -329,6 +329,10 @@ export class LinkModal extends Modal {
 			} catch {
 				new Notice(strings.coverClipboardUnsupported);
 			}
+		};
+
+		pasteImgBtn.addEventListener("click", () => {
+			void handlePasteImageClick();
 		});
 
 		removeCoverBtn.addEventListener("click", () => {
@@ -370,8 +374,7 @@ export class LinkModal extends Modal {
 
 		syncCoverUi();
 
-		form.addEventListener("submit", async (e) => {
-			e.preventDefault();
+		const handleSubmit = async (): Promise<void> => {
 			if (coverBusy) return;
 			const { valid } = normalizeUrl(urlInput.value, this.options.settings.stripTracking);
 			if (!valid) {
@@ -398,6 +401,11 @@ export class LinkModal extends Modal {
 				coverChanged,
 				customCover: noImgCheck.checked ? undefined : selectedCover,
 			});
+		};
+
+		form.addEventListener("submit", (e) => {
+			e.preventDefault();
+			void handleSubmit();
 		});
 
 		// Focus appropriate field cleanly
