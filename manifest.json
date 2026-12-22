@@ -1,9 +1,9 @@
 {
 	"id": "tidylinks",
 	"name": "TidyLinks",
-	"version": "1.0.0",
-	"minAppVersion": "1.5.0",
-	"description": "TidyLinks gives you a calm, visual board to organize and manage your bookmarks directly in your vault.",
+	"version": "1.0.1",
+	"minAppVersion": "1.13.0",
+	"description": "A calm, visual board to organize and manage your bookmarks directly in your vault.",
 	"author": "Finn-Christopher Krause",
 	"authorUrl": "https://github.com/finnxwz",
 	"isDesktopOnly": false

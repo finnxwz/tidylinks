@@ -7,6 +7,7 @@ import {
 	TFolder,
 	normalizePath,
 	type WorkspaceLeaf,
+	type WorkspaceWindow,
 } from "obsidian";
 import { DEFAULT_LANGUAGE, isLanguageCode, setLanguage, t } from "./i18n";
 import { hasTidyLinksFrontmatter, parseBoard, serializeBoard, stripTidyLinksFrontmatter } from "./parser";
@@ -14,7 +15,8 @@ import { TidyLinksSettingTab } from "./settings";
 import { DEFAULT_SETTINGS, VIEW_TYPE_TIDYLINKS, type TidyLinksSettings } from "./types";
 import { TidyLinksView } from "./view";
 
-const HIDE_STYLE_ID = "tidylinks-hide-assets-style";
+const ASSET_FOLDER_HIDDEN_CLASS = "tidylinks-asset-folder-hidden";
+const FILE_EXPLORER_VIEW_TYPE = "file-explorer";
 
 export default class TidyLinksPlugin extends Plugin {
 	settings: TidyLinksSettings = { ...DEFAULT_SETTINGS };
@@ -23,10 +25,15 @@ export default class TidyLinksPlugin extends Plugin {
 	private readonly markdownBypass = new WeakMap<WorkspaceLeaf, string>();
 	/** Guards against overlapping view-state transitions on the same leaf */
 	private readonly switchingLeaves = new WeakSet<WorkspaceLeaf>();
+	/** Observers keeping the asset folder hidden in file explorer views without injecting <style> tags */
+	private readonly explorerObservers = new Map<HTMLElement, MutationObserver>();
+	private readonly trackedDocuments = new Set<Document>();
+	private isUnloaded = false;
 
 	async onload(): Promise<void> {
+		this.isUnloaded = false;
 		await this.loadSettings();
-		this.syncAssetFolderHideStyle();
+		this.syncAssetFolderVisibility();
 
 		this.registerView(VIEW_TYPE_TIDYLINKS, (leaf) => new TidyLinksView(leaf, this));
 		this.addSettingTab(new TidyLinksSettingTab(this.app, this));
@@ -161,8 +168,30 @@ export default class TidyLinksPlugin extends Plugin {
 			})
 		);
 
+		this.registerEvent(
+			this.app.workspace.on("layout-change", () => {
+				if (!this.isUnloaded) this.syncAssetFolderVisibility();
+			})
+		);
+
+		this.registerEvent(
+			this.app.workspace.on("window-open", (_win: WorkspaceWindow, windowObj: Window) => {
+				if (this.isUnloaded) return;
+				this.trackedDocuments.add(windowObj.document);
+				this.syncAssetFolderVisibility();
+			})
+		);
+
+		this.registerEvent(
+			this.app.workspace.on("window-close", (_win: WorkspaceWindow, windowObj: Window) => {
+				this.cleanupDocument(windowObj.document);
+			})
+		);
+
 		// Cleanly upgrade any board tabs that were already open on startup
 		this.app.workspace.onLayoutReady(() => {
+			if (this.isUnloaded) return;
+			this.syncAssetFolderVisibility();
 			this.app.workspace.iterateAllLeaves((leaf) => {
 				void this.maybeUpgradeLeaf(leaf);
 			});
@@ -170,7 +199,15 @@ export default class TidyLinksPlugin extends Plugin {
 	}
 
 	onunload(): void {
-		document.getElementById(HIDE_STYLE_ID)?.remove();
+		this.isUnloaded = true;
+		for (const observer of this.explorerObservers.values()) {
+			observer.disconnect();
+		}
+		this.explorerObservers.clear();
+		for (const doc of Array.from(this.trackedDocuments)) {
+			this.cleanupDocument(doc);
+		}
+		this.trackedDocuments.clear();
 	}
 
 	async loadSettings(): Promise<void> {
@@ -186,7 +223,7 @@ export default class TidyLinksPlugin extends Plugin {
 	async saveSettings(): Promise<void> {
 		setLanguage(this.settings.language);
 		await this.saveData(this.settings);
-		this.syncAssetFolderHideStyle();
+		this.syncAssetFolderVisibility();
 		this.refreshOpenViews();
 	}
 
@@ -198,19 +235,71 @@ export default class TidyLinksPlugin extends Plugin {
 		}
 	}
 
-	private syncAssetFolderHideStyle(): void {
-		const existing = document.getElementById(HIDE_STYLE_ID);
-		if (!this.settings.hideAssetFolder) {
-			existing?.remove();
-			return;
+	private cleanupDocument(doc: Document): void {
+		for (const el of Array.from(doc.querySelectorAll(`.${ASSET_FOLDER_HIDDEN_CLASS}`))) {
+			el.classList.remove(ASSET_FOLDER_HIDDEN_CLASS);
 		}
-		const folder = normalizePath(this.settings.assetFolder.trim() || "_tidylinks-assets");
-		const escaped = typeof CSS !== "undefined" && typeof CSS.escape === "function" ? CSS.escape(folder) : folder.replace(/"/g, '\\"');
-		const css = `.nav-folder:has(> .nav-folder-title[data-path="${escaped}"]) { display: none; }`;
-		const styleEl = existing instanceof HTMLStyleElement ? existing : document.createElement("style");
-		styleEl.id = HIDE_STYLE_ID;
-		styleEl.textContent = css;
-		if (!existing) document.head.appendChild(styleEl);
+		for (const [container, observer] of Array.from(this.explorerObservers.entries())) {
+			if (container.ownerDocument === doc) {
+				observer.disconnect();
+				this.explorerObservers.delete(container);
+			}
+		}
+		this.trackedDocuments.delete(doc);
+	}
+
+	private syncAssetFolderVisibility(): void {
+		if (this.isUnloaded) return;
+		const activeContainers = new Set<HTMLElement>();
+		const targetFolder = normalizePath(this.settings.assetFolder.trim() || "_tidylinks-assets");
+		const shouldHide = this.settings.hideAssetFolder;
+
+		this.trackedDocuments.add(document);
+
+		for (const leaf of this.app.workspace.getLeavesOfType(FILE_EXPLORER_VIEW_TYPE)) {
+			const container = leaf.view.containerEl;
+			activeContainers.add(container);
+			this.trackedDocuments.add(container.ownerDocument);
+
+			if (!this.explorerObservers.has(container)) {
+				const observer = new MutationObserver(() => {
+					if (!this.isUnloaded) {
+						this.applyAssetFolderClasses(
+							container,
+							normalizePath(this.settings.assetFolder.trim() || "_tidylinks-assets"),
+							this.settings.hideAssetFolder
+						);
+					}
+				});
+				observer.observe(container, {
+					childList: true,
+					subtree: true,
+					attributes: true,
+					attributeFilter: ["data-path"],
+				});
+				this.explorerObservers.set(container, observer);
+			}
+
+			this.applyAssetFolderClasses(container, targetFolder, shouldHide);
+		}
+
+		for (const [container, observer] of Array.from(this.explorerObservers.entries())) {
+			if (!activeContainers.has(container) || !container.isConnected) {
+				observer.disconnect();
+				this.explorerObservers.delete(container);
+			}
+		}
+	}
+
+	private applyAssetFolderClasses(container: HTMLElement, targetFolder: string, shouldHide: boolean): void {
+		const folders = container.querySelectorAll(".nav-folder");
+		for (let i = 0; i < folders.length; i += 1) {
+			const folderEl = folders[i];
+			const titleEl = folderEl.querySelector(":scope > .nav-folder-title");
+			const path = titleEl?.getAttribute("data-path");
+			const isMatch = shouldHide && typeof path === "string" && normalizePath(path) === targetFolder;
+			folderEl.classList.toggle(ASSET_FOLDER_HIDDEN_CLASS, isMatch);
+		}
 	}
 
 	private isBoardCached(file: TFile): boolean {
