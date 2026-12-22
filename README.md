@@ -2,7 +2,7 @@
 
 **Turn any note into a clean, visual bookmark manager with automatic previews, groups, and drag-and-drop.**
 
-TidyLinks gives you a calm, visual bookmark board inside your Obsidian vault — one note per board, still readable as plain Markdown.
+idyLinks gives you a calm, visual board to organize and manage your bookmarks inside Obsidian.
 
 ![TidyLinks Demo](https://raw.githubusercontent.com/finnxwz/tidylinks/main/tidylinks-demo.gif)
 
