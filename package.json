@@ -1,8 +1,12 @@
 {
   "name": "tidylinks",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Turn any note into a clean, visual bookmark manager with automatic previews, groups, and drag-and-drop.",
   "main": "main.js",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/finnxwz/tidylinks.git"
+  },
   "scripts": {
     "dev": "node esbuild.config.mjs",
     "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
@@ -15,7 +19,7 @@
     "bookmarks",
     "links"
   ],
-  "author": "finnxwz",
+  "author": "Finn-Christopher Krause",
   "license": "MIT",
   "devDependencies": {
     "@types/node": "^22.0.0",
